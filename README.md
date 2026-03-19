@@ -111,6 +111,7 @@ Double-check that you installed **Java JDK (not just JRE)** and that your Java e
 
 **SDK Path Not Found:**
 Ensure your `.env` file lists the `ANDROID_SDK_PATH` with forward slashes (`/`), e.g., `C:/Users/CHARAN/AppData/Local/Android/Sdk`.
+
 **APK Installation problem:**
 If .apk file is not installing on your device by inbuilt installer , Then try installing it through APKMirror app(Available in playstore).
 <br>
