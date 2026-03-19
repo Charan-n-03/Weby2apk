@@ -1,0 +1,16 @@
+// Top-level build file — Android WebView template project
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.2.2'
+    }
+}
+
+
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}

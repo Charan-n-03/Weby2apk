@@ -1,0 +1,15 @@
+R_DEF: Internal format may change without notice
+local
+color black
+color colorAccent
+color colorPrimary
+color colorPrimaryDark
+color white
+drawable app_icon
+id offlineText
+id offlineView
+id webView
+layout activity_main
+string app_name
+style AppTheme
+style SplashTheme

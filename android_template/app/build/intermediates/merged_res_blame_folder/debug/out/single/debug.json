@@ -1,0 +1,10 @@
+[
+    {
+        "merged": "{{PACKAGE_NAME}}.app-merged_res-33:/drawable_app_icon.png.flat",
+        "source": "{{PACKAGE_NAME}}.app-main-35:/drawable/app_icon.png"
+    },
+    {
+        "merged": "{{PACKAGE_NAME}}.app-merged_res-33:/layout_activity_main.xml.flat",
+        "source": "{{PACKAGE_NAME}}.app-main-35:/layout/activity_main.xml"
+    }
+]

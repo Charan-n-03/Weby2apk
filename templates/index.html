@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Convert Website to APK{% endblock %}
+
+{% block content %}
+<section class="hero fade-in">
+    <div class="hero-badge">Spark Generation Engine</div>
+    <h1>Turn Any Website Into<br>A Native Android App</h1>
+    <p class="hero-subtitle">Instantly package your web application into a fully deployable APK. No coding. No complex
+        Android Studio setups. Just pure magic.</p>
+
+    {% if current_user.is_authenticated %}
+    <div class="convert-form-container glass-panel">
+        <form action="{{ url_for('main.convert') }}" method="POST" enctype="multipart/form-data" class="convert-form"
+            id="convertForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="url">Target Website URL</label>
+                <input type="url" id="url" name="url" placeholder="https://your-website.com" required autocomplete="url"
+                    class="form-input">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="app_name">App Name <span
+                            style="color:var(--text-secondary);font-weight:400">(Optional)</span></label>
+                    <input type="text" id="app_name" name="app_name" placeholder="e.g. My Super App" maxlength="50"
+                        class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="package_name">Package ID <span
+                            style="color:var(--text-secondary);font-weight:400">(Optional)</span></label>
+                    <input type="text" id="package_name" name="package_name" placeholder="e.g. mysuperapp"
+                        maxlength="50" class="form-input">
+                    <span class="form-hint">Outputs: com.web2apk.[id]</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="custom_icon">Custom App Icon <span
+                        style="color:var(--text-secondary);font-weight:400">(Optional - PNG/JPG max 1MB)</span></label>
+                <input type="file" id="custom_icon" name="custom_icon" accept="image/png, image/jpeg" class="form-input"
+                    style="padding: 0.8rem;">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-convert" id="convertBtn">
+                <span class="btn-text">Generate APK Now &rarr;</span>
+                <span class="btn-loading" style="display:none;">Compiling Android App...</span>
+            </button>
+        </form>
+    </div>
+
+    {% if recent %}
+    <section class="recent-section">
+        <h2>Recent Builds</h2>
+        <div class="recent-list">
+            {% for conv in recent %}
+            <a href="{{ url_for('main.result', id=conv.id) }}" class="recent-item glass-panel">
+                <div class="recent-info">
+                    <div class="status-indicator-small">
+                        {% if conv.status == 'done' %} <span style="color:var(--success)">●</span>
+                        {% elif conv.status == 'error' %} <span style="color:var(--error)">●</span>
+                        {% else %} <span style="color:var(--info)" class="pulse-dot">●</span> {% endif %}
+                    </div>
+                    <div>
+                        <div class="recent-name">{{ conv.app_name or conv.url }}</div>
+                        <div class="recent-date">{{ conv.created_at.strftime('%b %d, %H:%M') }}</div>
+                    </div>
+                </div>
+                <span class="recent-status status-{{ conv.status }}">{{ conv.status }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% else %}
+    <div class="cta-login glass-panel" style="display:inline-block; padding: 2rem 3rem;">
+        <p style="font-size:1.1rem; margin-bottom:1.5rem; color:#e4e4e7;">Link your account to start compiling.</p>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-google text-center"
+            style="display:inline-block;">
+            Sign In / Register
+        </a>
+    </div>
+    {% endif %}
+</section>
+
+<section class="features fade-in" style="animation-delay: 0.2s;">
+    <h2>The Magic Behind The Curtain</h2>
+    <div class="features-grid">
+        <div class="feature-card glass-panel">
+            <div class="feature-icon-wrapper">🚀</div>
+            <h3>Intelligent Scraping</h3>
+            <p>Our engine automatically extracts your site's favicon, theme colors, and metadata to theme the app
+                natively.</p>
+        </div>
+        <div class="feature-card glass-panel">
+            <div class="feature-icon-wrapper">⚙️</div>
+            <h3>Server-Side Build</h3>
+            <p>We trigger a real Gradle build on our infrastructure. You get a fully compiled, signed debug APK without
+                touching a terminal.</p>
+        </div>
+        <div class="feature-card glass-panel">
+            <div class="feature-icon-wrapper">🌐</div>
+            <h3>PWA Integration</h3>
+            <p>We support cookies, local storage, pull-to-refresh, and offline detection right out of the box in the
+                WebView wrapper.</p>
+        </div>
+    </div>
+</section>
+
+<style>
+    .pulse-dot {
+        animation: flashOpacity 1.5s infinite;
+    }
+
+    @keyframes flashOpacity {
+
+        0%,
+        100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.3;
+        }
+    }
+</style>
+{% endblock %}

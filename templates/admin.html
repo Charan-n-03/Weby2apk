@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Web2APK{% endblock %}
+
+{% block content %}
+<section class="admin-page fade-in">
+    <div class="result-header" style="text-align: left;">
+        <h1>Admin Command Center</h1>
+        <p class="result-url">Monitor builds and manage users across the platform.</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card glass-panel">
+            <span class="stat-number">{{ stats.total_users }}</span>
+            <span class="stat-label">Total Users</span>
+        </div>
+        <div class="stat-card glass-panel">
+            <span class="stat-number">{{ stats.total_conversions }}</span>
+            <span class="stat-label">Total Conversions</span>
+        </div>
+        <div class="stat-card glass-panel">
+            <span class="stat-number">{{ stats.successful_builds }}</span>
+            <span class="stat-label">Successful Builds</span>
+        </div>
+        <div class="stat-card glass-panel" style="overflow: visible;">
+            <span class="stat-number" style="color:var(--error)">{{ stats.failed_builds }}</span>
+            <span class="stat-label">Failed Builds</span>
+        </div>
+    </div>
+
+    <!-- Users -->
+    <h2 style="font-size: 1.5rem; margin: 3rem 0 1.5rem;">Registered Users</h2>
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th style="text-align:right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td style="color:var(--text-secondary)">#{{ user.id }}</td>
+                    <td style="font-weight:500">{{ user.name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>
+                        {% if user.is_admin %} <span class="status-badge"
+                            style="background:rgba(16, 185, 129, 0.1); color:var(--success); border-color:rgba(16, 185, 129, 0.2)">Admin</span>
+                        {% else %} <span class="status-badge"
+                            style="background:rgba(255,255,255,0.05); color:var(--text-secondary); border-color:rgba(255,255,255,0.1)">User</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if user.is_active %} <span style="color:var(--success)">● Active</span>
+                        {% else %} <span style="color:var(--error)">● Disabled</span> {% endif %}
+                    </td>
+                    <td style="color:var(--text-secondary)">{{ user.created_at.strftime('%b %d, %Y') if user.created_at
+                        }}</td>
+                    <td style="text-align:right">
+                        {% if user.id != current_user.id %}
+                        <form action="{{ url_for('main.toggle_user', user_id=user.id) }}" method="POST"
+                            style="display:inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit"
+                                class="btn btn-sm {% if user.is_active %}btn-danger{% else %}btn-primary{% endif %}">
+                                {{ 'Deactivate' if user.is_active else 'Activate' }}
+                            </button>
+                        </form>
+                        {% else %}
+                        <span style="color:var(--text-secondary); font-size: 0.85rem;">(You)</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Recent Conversions -->
+    <h2 style="font-size: 1.5rem; margin: 3rem 0 1.5rem;">Global Conversions</h2>
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User Email</th>
+                    <th>App Name</th>
+                    <th>Target URL</th>
+                    <th>Status</th>
+                    <th style="text-align:right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for conv in conversions %}
+                <tr>
+                    <td style="color:var(--text-secondary)">#{{ conv.id }}</td>
+                    <td>{{ conv.user.email if conv.user else '—' }}</td>
+                    <td style="font-weight:500">{{ conv.app_name or '—' }}</td>
+                    <td><a href="{{ conv.url }}" target="_blank" rel="noopener">{{ conv.url[:30] }}{% if conv.url|length
+                            > 30 %}...{% endif %}</a></td>
+                    <td><span class="status-badge status-{{ conv.status }}">{{ conv.status }}</span></td>
+                    <td style="text-align:right">
+                        <form action="{{ url_for('main.admin_delete_conversion', id=conv.id) }}" method="POST"
+                            style="display:inline" onsubmit="return confirm('Wipe this build record and APK file?')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-danger">Wipe Record</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

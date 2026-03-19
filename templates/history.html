@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}History - Web2APK{% endblock %}
+
+{% block content %}
+<section class="history-page fade-in">
+    <div class="result-header" style="text-align: left; display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>
+            <h1>Conversion Archive</h1>
+            <p class="result-url">Review and download your previous app builds.</p>
+        </div>
+        {% if conversions.items %}
+        <form action="{{ url_for('main.clear_history') }}" method="POST" onsubmit="return confirm('Are you sure you want to delete all your history and downloaded APKs? This cannot be undone.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger btn-sm">Clear History</button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if conversions.items %}
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>App Name</th>
+                    <th>Target URL</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th style="text-align:right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for conv in conversions.items %}
+                <tr>
+                    <td style="font-weight:500">{{ conv.app_name or '—' }}</td>
+                    <td><a href="{{ conv.url }}" target="_blank" rel="noopener">{{ conv.url[:40] }}{% if conv.url|length
+                            > 40 %}...{% endif %}</a></td>
+                    <td><span class="status-badge status-{{ conv.status }}">{{ conv.status }}</span></td>
+                    <td style="color:var(--text-secondary)">{{ conv.created_at.strftime('%b %d, %Y') }}</td>
+                    <td style="text-align:right">
+                        <a href="{{ url_for('main.result', id=conv.id) }}" class="btn btn-sm btn-secondary">Details</a>
+                        {% if conv.status == 'done' %}
+                        <a href="{{ url_for('main.download', id=conv.id) }}" class="btn btn-sm btn-primary">Download</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if conversions.has_prev or conversions.has_next %}
+    <div class="pagination">
+        {% if conversions.has_prev %}
+        <a href="{{ url_for('main.history', page=conversions.prev_num) }}" class="btn btn-secondary">&larr; Prev</a>
+        {% endif %}
+        <span class="page-info">Page {{ conversions.page }} of {{ conversions.pages }}</span>
+        {% if conversions.has_next %}
+        <a href="{{ url_for('main.history', page=conversions.next_num) }}" class="btn btn-secondary">Next &rarr;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="glass-panel" style="text-align: center; padding: 4rem 2rem; margin-top: 2rem;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">🗂️</div>
+        <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem; color: #fff;">No conversions yet</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">You haven't built any apps yet. Get started by
+            converting your first website.</p>
+        <a href="{{ url_for('main.index') }}" class="btn btn-primary">Start Building &rarr;</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Gradle wrapper script for Unix/Mac
+APP_NAME="Gradle"
+APP_BASE_NAME=$(basename "$0")
+MAX_FD="maximum"
+warn () { echo "$*"; }
+die () { echo "$*"; exit 1; }
+
+DIRNAME=$(dirname "$0")
+APP_HOME=$(cd "$DIRNAME" && pwd -P)
+CLASSPATH=$APP_HOME/gradle/wrapper/gradle-wrapper.jar
+
+JAVACMD="java"
+exec "$JAVACMD" -Xmx64m -Xms64m -classpath "$CLASSPATH" org.gradle.wrapper.GradleWrapperMain "$@"

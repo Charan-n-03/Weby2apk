@@ -1,0 +1,61 @@
+RETURN CODE: 1
+
+--- STDERR ---
+C:\Users\CHARAN N\OneDrive\Desktop\Main\web2apk\android_template\app\src\main\AndroidManifest.xml Error:
+	Package name '{{PACKAGE_NAME}}' at position AndroidManifest.xml:2:1-38:12 should contain at least one '.' (dot) character
+C:\Users\CHARAN N\OneDrive\Desktop\Main\web2apk\android_template\app\src\main\res\values\colors.xml:2:4: Invalid <color> for given resource value.
+C:\Users\CHARAN N\OneDrive\Desktop\Main\web2apk\android_template\app\src\main\res\values\colors.xml:3:4: Invalid <color> for given resource value.
+
+FAILURE: Build completed with 2 failures.
+
+1: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':app:processDebugMainManifest'.
+> Manifest merger failed : Package name '{{PACKAGE_NAME}}' at position AndroidManifest.xml:2:1-38:12 should contain at least one '.' (dot) character
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+==============================================================================
+
+2: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':app:mergeDebugResources'.
+> A failure occurred while executing com.android.build.gradle.internal.res.ResourceCompilerRunnable
+   > Resource compilation failed (Failed to compile values resource file C:\Users\CHARAN N\OneDrive\Desktop\Main\web2apk\android_template\app\build\intermediates\incremental\debug\mergeDebugResources\merged.dir\values\values.xml. Cause: java.lang.IllegalStateException: Can not extract resource from com.android.aaptcompiler.ParsedResource@7d311dfc.,Can not extract resource from com.android.aaptcompiler.ParsedResource@4d4c5a99.). Check logs for more details.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+==============================================================================
+
+BUILD FAILED in 2s
+
+--- STDOUT ---
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+
+> Task :app:processDebugMainManifest FAILED
+
+See https://developer.android.com/r/studio-ui/build/manifest-merger for more information about the manifest merger.
+
+
+> Task :app:mergeDebugResources FAILED
+10 actionable tasks: 2 executed, 8 up-to-date
+

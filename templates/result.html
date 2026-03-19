@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}{{ conversion.app_name or 'Building' }} - Web2APK{% endblock %}
+
+{% block content %}
+<section class="result-page fade-in">
+    <div class="result-header">
+        <h1>{{ conversion.app_name or conversion.url }}</h1>
+        <p class="result-url">{{ conversion.url }}</p>
+    </div>
+
+    <!-- Status card -->
+    <div class="status-card glass-panel" id="statusCard" data-conversion-id="{{ conversion.id }}">
+        <div class="status-indicator">
+            {% if conversion.status == 'pending' %}
+            <div class="pulse-ring"><span style="font-size:2rem">⏳</span></div>
+            <span class="status-text" id="statusText">Queued for build...</span>
+            {% elif conversion.status == 'scraping' %}
+            <div class="pulse-ring"><span style="font-size:2rem">🔍</span></div>
+            <span class="status-text" id="statusText">Analyzing website metadata...</span>
+            {% elif conversion.status == 'building' %}
+            <div class="pulse-ring"><span style="font-size:2rem">⚙️</span></div>
+            <span class="status-text" id="statusText">Compiling Gradle build...</span>
+            {% elif conversion.status == 'done' %}
+            <div class="status-icon-large" style="color:var(--success)">✅</div>
+            <span class="status-text" id="statusText" style="color:var(--success)">Compilation Successful</span>
+            {% elif conversion.status == 'error' %}
+            <div class="status-icon-large" style="color:var(--error)">❌</div>
+            <span class="status-text" id="statusText" style="color:var(--error)">Compilation Failed</span>
+            {% endif %}
+        </div>
+
+        {% if conversion.status == 'done' and conversion.apk_filename %}
+        <div class="download-section" id="downloadSection">
+            <a href="{{ url_for('main.download', id=conversion.id) }}" class="btn btn-primary btn-download">
+                Download APK
+            </a>
+            <p class="progress-hint">You can install this directly on your Android device.</p>
+        </div>
+        {% endif %}
+
+        {% if conversion.status == 'error' and conversion.error_message %}
+        <div class="error-section">
+            <div class="glass-panel"
+                style="background:rgba(239, 68, 68, 0.1); border-color:rgba(239, 68, 68, 0.2); padding: 1.5rem; text-align: left;">
+                <h3 style="color:var(--error); margin-bottom:0.5rem; font-size:1.1rem;">Build Log output:</h3>
+                <code
+                    style="display:block; white-space:pre-wrap; color:#e4e4e7; background:transparent; font-size:0.85rem;">{{ conversion.error_message }}</code>
+            </div>
+            <a href="{{ url_for('main.index') }}" class="btn btn-secondary" style="margin-top:1.5rem;">Try Another
+                URL</a>
+        </div>
+        {% endif %}
+
+        {% if conversion.is_in_progress %}
+        <div class="progress-section" id="progressSection">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <span class="progress-hint">This page will automatically refresh when complete.</span>
+
+            <form action="{{ url_for('main.cancel', id=conversion.id) }}" method="POST" style="margin-top: 1.5rem;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-secondary btn-sm"
+                    style="border: 1px solid var(--error); color: var(--error); background: transparent;"
+                    onclick="return confirm('Are you sure you want to cancel this build?');">Stop Generation</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Conversion details -->
+    {% if conversion.title %}
+    <div class="details-card glass-panel fade-in" style="animation-delay: 0.2s;">
+        <h2>Extracted Manifest</h2>
+        <table class="details-table">
+            <tr>
+                <td>Meta Title</td>
+                <td>{{ conversion.title }}</td>
+            </tr>
+            <tr>
+                <td>Package ID</td>
+                <td><code>{{ conversion.package_name }}</code></td>
+            </tr>
+            <tr>
+                <td>Theme Color</td>
+                <td>
+                    <span class="color-swatch" style="background:{{ conversion.theme_color }}"></span>
+                    {{ conversion.theme_color }}
+                </td>
+            </tr>
+            {% if conversion.favicon %}
+            <tr>
+                <td>App Icon</td>
+                <td><img src="{{ conversion.favicon }}" class="detail-favicon" alt=""></td>
+            </tr>
+            {% endif %}
+        </table>
+    </div>
+    {% endif %}
+
+    <div class="result-actions">
+        <a href="{{ url_for('main.index') }}" class="btn btn-secondary">&larr; Back to Dashboard</a>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+{% if conversion.is_in_progress %}
+<script>
+    const conversionId = {{ conversion.id }};
+    const statusUrl = '{{ url_for("main.status", id=conversion.id) }}';
+
+    function pollStatus() {
+        fetch(statusUrl)
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'done' || data.status === 'error') {
+                    window.location.reload();
+                    return;
+                }
+                setTimeout(pollStatus, 3000);
+            })
+            .catch(() => {
+                setTimeout(pollStatus, 5000);
+            });
+    }
+
+    setTimeout(pollStatus, 2000);
+</script>
+{% endif %}
+{% endblock %}

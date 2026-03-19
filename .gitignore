@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+venv/
+apk_output/
+android_template/build/
+*.apk
+instance/
+migrations/
+web_to_app_blueprint.md
